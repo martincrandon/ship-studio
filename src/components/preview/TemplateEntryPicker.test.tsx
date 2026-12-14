@@ -150,9 +150,7 @@ describe('TemplateEntryPicker', () => {
         onNavigate={vi.fn()}
       />
     );
-    await waitFor(() =>
-      expect(screen.getByText('Entries unavailable')).toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.getByText('Entries unavailable')).toBeInTheDocument());
 
     const command = registeredCommands.current.find(
       (item) => (item as { id?: string }).id === 'preview.chooseTemplateEntry'

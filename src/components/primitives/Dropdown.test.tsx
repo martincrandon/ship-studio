@@ -317,7 +317,7 @@ describe('Dropdown', () => {
     fireEvent.focusIn(screen.getByTitle('Modal preview fixture'));
 
     expect(screen.getByRole('menuitem', { name: 'Dialog menu item' })).toBeInTheDocument();
-});
+  });
 
   it('dismisses a focused hover-open menu when Escape is dispatched on window', () => {
     render(

@@ -368,22 +368,33 @@ const WorkspaceViewInner = memo(function WorkspaceViewInner({
     handleSaveDevCommand,
   } = lifecycle;
 
-  const [previewRouteState, setPreviewRouteState] = useState({ projectPath: currentProject.path, route: '/' });
+  const [previewRouteState, setPreviewRouteState] = useState({
+    projectPath: currentProject.path,
+    route: '/',
+  });
   if (previewRouteState.projectPath !== currentProject.path) {
     setPreviewRouteState({ projectPath: currentProject.path, route: '/' });
   }
-  const currentPreviewRoute = previewRouteState.projectPath === currentProject.path ? previewRouteState.route : '/';
-  const [templateRouteState, setTemplateRouteState] = useState<{ projectPath: string; route: string | null }>({ projectPath: currentProject.path, route: null });
+  const currentPreviewRoute =
+    previewRouteState.projectPath === currentProject.path ? previewRouteState.route : '/';
+  const [templateRouteState, setTemplateRouteState] = useState<{
+    projectPath: string;
+    route: string | null;
+  }>({ projectPath: currentProject.path, route: null });
   if (templateRouteState.projectPath !== currentProject.path) {
     setTemplateRouteState({ projectPath: currentProject.path, route: null });
   }
-  const selectedTemplateRoute = templateRouteState.projectPath === currentProject.path ? templateRouteState.route : null;
+  const selectedTemplateRoute =
+    templateRouteState.projectPath === currentProject.path ? templateRouteState.route : null;
   const [templatePickerRequest, setTemplatePickerRequest] = useState(0);
   const duplicateNavigationRequestRef = useRef(0);
-  const handleCanonicalPreviewPageChange = useCallback((route: string) => {
-    duplicateNavigationRequestRef.current += 1;
-    setPreviewRouteState({ projectPath: currentProject.path, route });
-  }, [currentProject.path]);
+  const handleCanonicalPreviewPageChange = useCallback(
+    (route: string) => {
+      duplicateNavigationRequestRef.current += 1;
+      setPreviewRouteState({ projectPath: currentProject.path, route });
+    },
+    [currentProject.path]
+  );
 
   // The header's quick Branches menu runs the same switch as the Branches tab:
   // a real checkout first, and only then the UI sync (#1012).
@@ -620,27 +631,46 @@ const WorkspaceViewInner = memo(function WorkspaceViewInner({
     },
     [currentProject.path, handleStartDevServer, previewRef, setIsPreviewHidden, setWorkspaceTab]
   );
-  const duplicatePreviewContextRef = useRef({ projectPath: currentProject.path, port: devServerPort, running: hasDevServer });
-  duplicatePreviewContextRef.current = { projectPath: currentProject.path, port: devServerPort, running: hasDevServer };
-  const openDuplicatedPageWhenReady = useCallback(async (route: string): Promise<'opened' | 'not-ready' | 'cancelled'> => {
-    const requestId = ++duplicateNavigationRequestRef.current;
-    const initial = duplicatePreviewContextRef.current;
-    if (!initial.running) return 'not-ready';
-    const preview = previewRef.current;
-    if (!preview) return 'cancelled';
-    const targetPath = preview.resolvePageRoute(route);
-    const ready = await waitForPreviewRoute(
-      () => probePreviewRoute(initial.port, targetPath, 1_250),
-      () => {
-        const latest = duplicatePreviewContextRef.current;
-        const current = previewRef.current;
-        return duplicateNavigationRequestRef.current === requestId && latest.projectPath === initial.projectPath && latest.port === initial.port && latest.running && current !== null && current.previewAddress === preview.previewAddress && current.resolvePageRoute(route) === targetPath;
-      }
-    );
-    if (ready !== 'ready') return ready;
-    openPageInPreview(route);
-    return 'opened';
-  }, [openPageInPreview, previewRef]);
+  const duplicatePreviewContextRef = useRef({
+    projectPath: currentProject.path,
+    port: devServerPort,
+    running: hasDevServer,
+  });
+  duplicatePreviewContextRef.current = {
+    projectPath: currentProject.path,
+    port: devServerPort,
+    running: hasDevServer,
+  };
+  const openDuplicatedPageWhenReady = useCallback(
+    async (route: string): Promise<'opened' | 'not-ready' | 'cancelled'> => {
+      const requestId = ++duplicateNavigationRequestRef.current;
+      const initial = duplicatePreviewContextRef.current;
+      if (!initial.running) return 'not-ready';
+      const preview = previewRef.current;
+      if (!preview) return 'cancelled';
+      const targetPath = preview.resolvePageRoute(route);
+      const ready = await waitForPreviewRoute(
+        () => probePreviewRoute(initial.port, targetPath, 1_250),
+        () => {
+          const latest = duplicatePreviewContextRef.current;
+          const current = previewRef.current;
+          return (
+            duplicateNavigationRequestRef.current === requestId &&
+            latest.projectPath === initial.projectPath &&
+            latest.port === initial.port &&
+            latest.running &&
+            current !== null &&
+            current.previewAddress === preview.previewAddress &&
+            current.resolvePageRoute(route) === targetPath
+          );
+        }
+      );
+      if (ready !== 'ready') return ready;
+      openPageInPreview(route);
+      return 'opened';
+    },
+    [openPageInPreview, previewRef]
+  );
   const { setVisible: setVariablesVisible } = variables;
   const closeVariablesPanel = useCallback(() => setVariablesVisible(false), [setVariablesVisible]);
   const toggleAgentPanel = useCallback(() => {

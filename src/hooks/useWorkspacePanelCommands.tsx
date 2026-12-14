@@ -1,4 +1,10 @@
-import { ElementLinkIcon, FileIcon, FilesPanelIcon, PlusIcon, VariablesIcon } from '@/components/icons';
+import {
+  ElementLinkIcon,
+  FileIcon,
+  FilesPanelIcon,
+  PlusIcon,
+  VariablesIcon,
+} from '@/components/icons';
 import { useCommands } from '../commands/useCommands';
 
 interface Params {

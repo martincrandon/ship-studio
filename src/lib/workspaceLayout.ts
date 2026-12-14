@@ -28,7 +28,14 @@ export type PanelId =
   | 'files';
 
 /** Panels controlled by linked mode's adjacent workspace toolbar buttons. */
-export const LINKED_PANEL_IDS = ['agent', 'navigator', 'pages', 'variables', 'team', 'files'] as const;
+export const LINKED_PANEL_IDS = [
+  'agent',
+  'navigator',
+  'pages',
+  'variables',
+  'team',
+  'files',
+] as const;
 export type LinkedPanelId = (typeof LINKED_PANEL_IDS)[number];
 
 /** Whether this panel participates in linked toolbar-panel selection. */
