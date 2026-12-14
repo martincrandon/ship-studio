@@ -83,8 +83,9 @@ describe('PagesPanel sorting', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create page' }));
     expect(await screen.findByText('/about')).toBeInTheDocument();
 
-    await act(() => {
+    await act(async () => {
       resolveInitialInventory?.([{ route: '/stale', file_path: '/repo/src/pages/stale.astro' }]);
+      await Promise.resolve();
     });
     expect(screen.getByText('/about')).toBeInTheDocument();
     expect(screen.queryByText('/stale')).not.toBeInTheDocument();
