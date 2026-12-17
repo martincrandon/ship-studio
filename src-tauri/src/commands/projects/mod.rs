@@ -41,7 +41,7 @@ use crate::utils::{
 };
 use futures_util::{stream, StreamExt};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -621,6 +621,8 @@ struct DashboardScanInputs {
     active_account_id: String,
     accounts: Vec<crate::types::Account>,
     removed_projects: RemovedProjectsConfig,
+    /// Exact aliases saved in folder membership, used to choose a duplicate row.
+    filed_paths: HashSet<String>,
     /// Registered external project directories, in registry order.
     external_paths: Vec<PathBuf>,
 }
@@ -636,6 +638,10 @@ impl DashboardScanInputs {
                 .unwrap_or_default(),
             accounts: crate::commands::setup::read_app_state().accounts,
             removed_projects: load_removed_projects_config()?,
+            filed_paths: crate::commands::folders::read_filed_project_paths()
+                .unwrap_or_default()
+                .into_iter()
+                .collect(),
             external_paths: crate::commands::external_projects::load_config()
                 .map(|c| c.projects.iter().map(|p| PathBuf::from(&p.path)).collect())
                 .unwrap_or_default(),
@@ -658,7 +664,7 @@ fn collect_dashboard_projects(
 ) -> Result<(Vec<DashboardProject>, Vec<PathBuf>), CommandError> {
     let mut projects = Vec::new();
     let mut scan_paths: Vec<PathBuf> = Vec::new();
-    let mut seen_paths = HashSet::new();
+    let mut seen_paths = HashMap::<PathBuf, usize>::new();
 
     if !root.exists() {
         return Ok((projects, scan_paths));
@@ -674,9 +680,6 @@ fn collect_dashboard_projects(
         let path = entry.path();
         if is_valid_project(&path) {
             let canonical = canonical_or_original(&path);
-            if !seen_paths.insert(canonical.clone()) {
-                continue;
-            }
             if inputs.removed_projects.contains_path(&canonical) {
                 warn_project_excluded(&path, "listed in removed-projects.json registry");
                 continue;
@@ -690,8 +693,21 @@ fn collect_dashboard_projects(
             ) else {
                 continue;
             };
-            projects.push(project);
-            scan_paths.push(path);
+            let candidate_path = path.to_string_lossy().to_string();
+            let duplicate_index = seen_paths.get(&canonical).copied();
+            if let Some(index) = duplicate_index {
+                let existing_is_filed = inputs.filed_paths.contains(&projects[index].path);
+                let candidate_is_filed = inputs.filed_paths.contains(&candidate_path);
+                if existing_is_filed || !candidate_is_filed {
+                    continue;
+                }
+                projects[index] = project;
+                scan_paths[index] = path;
+            } else {
+                seen_paths.insert(canonical, projects.len());
+                projects.push(project);
+                scan_paths.push(path);
+            }
         } else if path.is_dir() && !entry.file_name().to_string_lossy().starts_with('.') {
             warn_project_excluded(&path, "not recognized as a project (no project markers)");
         }
@@ -701,9 +717,6 @@ fn collect_dashboard_projects(
     for path in &inputs.external_paths {
         if path.exists() && is_valid_project(path) {
             let canonical = canonical_or_original(path);
-            if !seen_paths.insert(canonical) {
-                continue;
-            }
             let name = path
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
@@ -711,8 +724,21 @@ fn collect_dashboard_projects(
             let Some(project) = build_dashboard_project(path, name, true, inputs) else {
                 continue;
             };
-            projects.push(project);
-            scan_paths.push(path.clone());
+            let candidate_path = path.to_string_lossy().to_string();
+            let duplicate_index = seen_paths.get(&canonical).copied();
+            if let Some(index) = duplicate_index {
+                let existing_is_filed = inputs.filed_paths.contains(&projects[index].path);
+                let candidate_is_filed = inputs.filed_paths.contains(&candidate_path);
+                if existing_is_filed || !candidate_is_filed {
+                    continue;
+                }
+                projects[index] = project;
+                scan_paths[index] = path.clone();
+            } else {
+                seen_paths.insert(canonical, projects.len());
+                projects.push(project);
+                scan_paths.push(path.clone());
+            }
         } else {
             warn_project_excluded(
                 path,
@@ -2254,6 +2280,7 @@ mod scan_tests {
             active_account_id: crate::commands::accounts::DEFAULT_ACCOUNT_ID.to_string(),
             accounts: Vec::new(),
             removed_projects: RemovedProjectsConfig::default(),
+            filed_paths: HashSet::new(),
             external_paths: Vec::new(),
         }
     }
@@ -2422,6 +2449,33 @@ mod scan_tests {
         );
         assert!(scan_paths.iter().any(|path| path == &managed));
         assert!(scan_paths.iter().any(|path| path == &distinct_same_name));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn scan_keeps_the_filed_alias_when_managed_symlink_and_external_path_duplicate() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let root = tmp.path().join("managed");
+        let external = tmp.path().join("external").join("Alpha");
+        std::fs::create_dir_all(&root).expect("managed root");
+        make_synthetic_project(&external, Some(10), None);
+
+        let managed_alias = root.join("Alpha alias");
+        std::os::unix::fs::symlink(&external, &managed_alias).expect("managed alias");
+
+        let mut inputs = empty_inputs();
+        inputs.external_paths.push(external.clone());
+        inputs
+            .filed_paths
+            .insert(external.to_string_lossy().to_string());
+
+        let (projects, scan_paths) =
+            collect_dashboard_projects(&root, &inputs).expect("collect projects");
+
+        assert_eq!(projects.len(), 1);
+        assert_eq!(projects[0].path, external.to_string_lossy());
+        assert!(projects[0].is_external);
+        assert_eq!(scan_paths, vec![external]);
     }
 
     #[test]
