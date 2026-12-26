@@ -128,6 +128,9 @@ export function AssetsDockPanel({
       dock={dock}
       docked={docked}
       visible={browser.panelOpen}
+      onLinkedClose={() => {
+        if (browser.panelOpen) browser.closePanel();
+      }}
       ariaLabel="Assets panel"
       positionKey="assetsPanelFloatingPosition"
       sizeKey="assetsPanelFloatingSize"

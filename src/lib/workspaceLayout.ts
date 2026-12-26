@@ -35,6 +35,7 @@ export const LINKED_PANEL_IDS = [
   'pages',
   'variables',
   'team',
+  'assets',
   'files',
 ] as const;
 export type LinkedPanelId = (typeof LINKED_PANEL_IDS)[number];

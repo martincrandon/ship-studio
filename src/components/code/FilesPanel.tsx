@@ -543,6 +543,7 @@ export function FilesPanel({
       dock={dock}
       docked={docked}
       visible={visible}
+      onLinkedClose={onClose}
       ariaLabel="Files panel"
       positionKey="filesPanelFloatingPosition"
       sizeKey="filesPanelFloatingSize"

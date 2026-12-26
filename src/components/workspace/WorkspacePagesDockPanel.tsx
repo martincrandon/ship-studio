@@ -41,6 +41,7 @@ export function WorkspacePagesDockPanel({
       dock={dock}
       docked={docked}
       visible={visible}
+      onLinkedClose={onClose}
       ariaLabel="Pages panel"
       positionKey="pagesPanelFloatingPosition"
       sizeKey="pagesPanelFloatingSize"

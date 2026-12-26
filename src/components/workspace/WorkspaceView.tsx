@@ -959,7 +959,9 @@ const WorkspaceViewInner = memo(function WorkspaceViewInner({
     onToggleSidebar,
     compactWorkspaceToolbarEnabled,
     onOpenAssetsPanel: () => assetsBrowser.toggleManager(isPreviewHidden),
-    assetsPanelVisible: assetsBrowser.panelOpen || assetsBrowser.modalOpen,
+    assetsPanelVisible:
+      assetsBrowser.modalOpen ||
+      (assetsBrowser.panelOpen && (!dock.singlePanelModeEnabled || dock.activePanel === 'assets')),
     isFocusMode: isPreviewHidden,
     elementTreeVisible:
       elementTreePanelVisible && (!dock.singlePanelModeEnabled || dock.activePanel === 'navigator'),
@@ -980,7 +982,8 @@ const WorkspaceViewInner = memo(function WorkspaceViewInner({
     onTogglePagesPanel: togglePagesPanelFromToolbar,
     panelLinkingEnabled: dock.singlePanelModeEnabled,
     onTogglePanelLinking: dock.toggleSinglePanelMode,
-    filesPanelVisible,
+    filesPanelVisible:
+      filesPanelVisible && (!dock.singlePanelModeEnabled || dock.activePanel === 'files'),
     onToggleFilesPanel: toggleFilesPanelFromToolbar,
     layoutMenu: <WorkspaceLayoutMenu />,
     teamPresence: team.presence,

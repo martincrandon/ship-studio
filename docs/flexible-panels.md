@@ -234,9 +234,12 @@ editor's temporary right-side slot follows its saved column width. When
 unlinked, the selected toolbar panel and editor return to their saved
 placements.
 
-Linked mode only changes these rail panels. Assets and Plugin Manager remain
-modal dialogs, and Plugins remains a menu trigger; their existing dismissal
-behavior is unchanged.
+Linked mode includes Assets alongside the other workspace panels. When the
+saved Assets presentation is set to modal, selecting Assets from the toolbar or
+command palette temporarily opens its dock panel for linked switching without
+changing that saved preference. In Focus, and while unlinked, Assets keeps its
+saved panel or modal behavior. Plugin Manager remains a modal dialog, and
+Plugins remains a menu trigger.
 
 The shared slot starts at the currently rendered panel width. With no open
 panel to measure, it uses the saved shared width or a default of 420px. Panel
