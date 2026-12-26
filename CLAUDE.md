@@ -5,7 +5,7 @@
 Ship Studio is a desktop app for web developers that provides:
 - **Project Management** - Create new projects from templates (web + mobile starters), import repos from GitHub, register external local folders, and organize the dashboard with folders
 - **AI Agent Terminal** - Integrated terminal for Claude Code, Codex, or Opencode, with multi-tab and side-by-side panes
-- **Flexible Panels** - Agent, Add, Team, Variables, Edit, Navigator, and Assets can be arranged in the workspace rail or floated. Linked mode groups Agent, Add, Team, Variables, and Navigator in one left-side slot while Edit stays independent on the right of Preview. Assets can open as a docked panel or modal. The arrangement is remembered per project (see `docs/flexible-panels.md`)
+- **Flexible Panels** - Agent, Add, Team, Variables, Edit, Navigator, Pages, Files, and Assets can be arranged in the workspace rail or floated. Linked mode groups Agent, Add, Team, Variables, Navigator, Pages, and Files in one left-side slot while Edit stays independent on the right of Preview. Assets can open as a docked panel or modal. The arrangement is remembered per project (see `docs/flexible-panels.md`)
 - **Live Preview** - Responsive breakpoints, zoom, fullscreen mode, and a locale switcher for multilingual projects. The breakpoint canvas shows every breakpoint at once, side by side, each showing its whole page at an honest viewport height, with editing in whichever frame is active (see `docs/breakpoint-canvas.md`)
 - **Visual Editing** - Point-and-click edit mode on the preview with a pinnable editor panel and a Webflow-style element tree (fullscreen)
 - **Mobile App Preview** - Build and mirror Expo / React Native / Flutter apps on the iOS simulator inside the workspace

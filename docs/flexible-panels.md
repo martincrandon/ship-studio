@@ -3,14 +3,14 @@
 Every panel in the workspace can be dragged anywhere, and where you put them is
 remembered per project.
 
-The workspace has eight surfaces: **Preview**, **Agent**, **Add**, **Team**,
-**Variables**, **Edit** (the visual/CSS editor), **Navigator** (the element tree),
-and **Assets**.
+The workspace includes **Preview**, **Agent**, **Add**, **Team**, **Variables**,
+**Edit** (the visual/CSS editor), **Navigator** (the element tree), **Pages**,
+**Files**, and **Assets**.
 Assets can open as a rail panel or a modal; its picker uses the modal while
 topbar Focus hides the other workspace panels. The toolbar's linked mode groups
-Agent, Add, Team, Variables, and Navigator in one left-side slot while Edit remains
-independent. Before Assets joined the rail, five docked panels had a *fixed*
-place — an order somebody chose once, written
+Agent, Add, Team, Variables, Navigator, Pages, and Files in one left-side slot
+while Edit remains independent. Before Assets joined the rail, five docked
+panels had a *fixed* place — an order somebody chose once, written
 into a CSS grid — and the only thing you could change was whether a panel was
 docked or floating. Two people who work differently could not both be right.
 
@@ -202,11 +202,11 @@ preset still writes an ordinary, editable layout.
 ## Linked panel mode
 
 The element-link button beside the workspace panel buttons switches between
-independent toolbar panels and linked mode. Agent, Add, Team, Variables and
-Elements share one dock slot at the far left of the workspace rail. The slot
-stays in the same place regardless of the selected panel's saved column, side or
-docked/floating state. Selecting a floating panel docks it temporarily in that
-shared slot; unlinking restores its saved placement.
+independent toolbar panels and linked mode. Agent, Add, Team, Variables,
+Elements, Pages, and Files share one dock slot at the far left of the workspace
+rail. The slot stays in the same place regardless of the selected panel's saved
+column, side or docked/floating state. Selecting a floating panel docks it
+temporarily in that shared slot; unlinking restores its saved placement.
 
 Edit is independent of that selection. The visual editor and CSS editor use the
 same `editor` rail id, so opening either while linked keeps the selected toolbar
