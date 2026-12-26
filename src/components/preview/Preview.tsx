@@ -1025,7 +1025,6 @@ export const Preview = forwardRef<PreviewHandle, PreviewProps>(function Preview(
       : null;
   const activeEditMode = editor.editMode || cssEditor.editMode;
   const addDock = usePanelDockBinding('add');
-  const addPanelWasVisibleRef = useRef(false);
   useEffect(() => {
     onElementTreeAvailabilityChange?.(true);
     return () => onElementTreeAvailabilityChange?.(false);
@@ -1085,16 +1084,6 @@ export const Preview = forwardRef<PreviewHandle, PreviewProps>(function Preview(
   const toggleActiveEditor = useCallback(() => {
     (editorMode === 'css' ? cssEditor.toggleEditMode : editor.toggleEditMode)();
   }, [cssEditor.toggleEditMode, editor.toggleEditMode, editorMode]);
-  useEffect(() => {
-    if (!addPanelVisible) {
-      addPanelWasVisibleRef.current = false;
-      return;
-    }
-    if (addPanelWasVisibleRef.current || !editorMode) return;
-    if (!activeEditMode) toggleActiveEditor();
-    addPanelWasVisibleRef.current = true;
-  }, [addPanelVisible, activeEditMode, editorMode, toggleActiveEditor]);
-
   // Comments bind to the frame the user is actually in, the same one the editor
   // binds to — on a canvas that is the active frame, not the focus frame.
   const comments = useCanvasCommentsLayer({

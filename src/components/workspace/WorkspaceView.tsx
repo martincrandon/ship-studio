@@ -563,6 +563,8 @@ const WorkspaceViewInner = memo(function WorkspaceViewInner({
   const addPanelAvailable =
     isWebProject && hasPreview && workspaceTab === 'preview' && !isPreviewHidden;
   const addPanelPanelVisible = addPanelAvailable && addPanelOpen;
+  const addPanelSelected =
+    addPanelPanelVisible && (!dock.singlePanelModeEnabled || dock.activePanel === 'add');
   const addPanelDocked = isDocked(dock.layout, 'add');
   const toggleAddPanelDocked = useCallback(
     () => dock.setDocked('add', !addPanelDocked),
@@ -700,6 +702,10 @@ const WorkspaceViewInner = memo(function WorkspaceViewInner({
     () => toggleWorkspacePanel('agent', !isAgentPanelHidden, toggleAgentPanel),
     [isAgentPanelHidden, toggleAgentPanel, toggleWorkspacePanel]
   );
+  const toggleAddPanelFromToolbar = useCallback(
+    () => toggleWorkspacePanel('add', addPanelOpen, toggleAddPanel),
+    [addPanelOpen, toggleAddPanel, toggleWorkspacePanel]
+  );
   const toggleElementTreeFromToolbar = useCallback(
     () => toggleWorkspacePanel('navigator', elementTreeVisible, toggleElementTree),
     [elementTreeVisible, toggleElementTree, toggleWorkspacePanel]
@@ -738,9 +744,9 @@ const WorkspaceViewInner = memo(function WorkspaceViewInner({
     toggleAgentPanelDocked,
     elementTreeDocked,
     toggleElementTreeDocked,
-    addPanelOpen,
+    addPanelOpen: addPanelSelected,
     addPanelAvailable,
-    toggleAddPanel,
+    toggleAddPanel: toggleAddPanelFromToolbar,
     variablesPanelDocked,
     toggleVariablesPanelDocked,
     isWebProject,
@@ -959,9 +965,9 @@ const WorkspaceViewInner = memo(function WorkspaceViewInner({
       elementTreePanelVisible && (!dock.singlePanelModeEnabled || dock.activePanel === 'navigator'),
     elementTreeAvailable,
     onToggleElementTree: toggleElementTreeFromToolbar,
-    addPanelVisible: addPanelPanelVisible,
+    addPanelVisible: addPanelSelected,
     addPanelAvailable,
-    onToggleAddPanel: toggleAddPanel,
+    onToggleAddPanel: toggleAddPanelFromToolbar,
     agentPanelVisible:
       !isAgentPanelHidden && (!dock.singlePanelModeEnabled || dock.activePanel === 'agent'),
     onToggleAgentPanel: toggleAgentPanelFromToolbar,
