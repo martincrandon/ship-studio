@@ -12,6 +12,7 @@ import { useModal } from './ModalContext';
 import type { Asset } from '../lib/assets';
 import { ImageIcon } from '@/components/icons';
 import { useCommands } from '../commands/useCommands';
+import { usePanelDockBinding } from './PanelDockContext';
 import { hasOpenModal } from '../components/primitives/ModalFrame';
 
 export type AssetBrowserPresentation = 'modal' | 'panel';
@@ -60,6 +61,7 @@ export function AssetBrowserProvider({
   children: ReactNode;
 }) {
   const modal = useModal('assetsPanel');
+  const dock = usePanelDockBinding('assets');
   const [presentation, setPresentation] = useState(readPresentation);
   const [panelState, setPanelState] = useState({ projectPath, open: false });
   const panelOpen = panelState.projectPath === projectPath && panelState.open;
@@ -111,7 +113,7 @@ export function AssetBrowserProvider({
     (forceModal = false) => {
       clearPick();
       setPanelOpen(false);
-      if (presentation === 'panel' && !forceModal && !focusMode) {
+      if (!forceModal && !focusMode && (presentation === 'panel' || dock?.singlePanelModeEnabled)) {
         modal.close();
         setPanelOpen(true);
       } else {
@@ -119,7 +121,7 @@ export function AssetBrowserProvider({
         modal.open();
       }
     },
-    [clearPick, focusMode, modal, presentation, setPanelOpen]
+    [clearPick, dock?.singlePanelModeEnabled, focusMode, modal, presentation, setPanelOpen]
   );
 
   const toggleManager = useCallback(

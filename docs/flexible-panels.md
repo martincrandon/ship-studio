@@ -3,13 +3,14 @@
 Every panel in the workspace can be dragged anywhere, and where you put them is
 remembered per project.
 
-The workspace has seven surfaces: **Preview**, **Agent**, **Team**, **Variables**,
-**Edit** (the visual/CSS editor), **Navigator** (the element tree), and **Assets**.
+The workspace includes **Preview**, **Agent**, **Add**, **Team**, **Variables**,
+**Edit** (the visual/CSS editor), **Navigator** (the element tree), **Pages**,
+**Files**, and **Assets**.
 Assets can open as a rail panel or a modal; its picker uses the modal while
 topbar Focus hides the other workspace panels. The toolbar's linked mode groups
-Agent, Team, Variables, and Navigator in one left-side slot while Edit remains
-independent. Before Assets joined the rail, five docked panels had a *fixed*
-place — an order somebody chose once, written
+Agent, Add, Team, Variables, Navigator, Pages, Files, and Assets in one
+left-side slot while Edit remains independent. Before Assets joined the rail,
+five docked panels had a *fixed* place — an order somebody chose once, written
 into a CSS grid — and the only thing you could change was whether a panel was
 docked or floating. Two people who work differently could not both be right.
 
@@ -201,11 +202,11 @@ preset still writes an ordinary, editable layout.
 ## Linked panel mode
 
 The element-link button beside the workspace panel buttons switches between
-independent toolbar panels and linked mode. Agent, Team, Variables and Elements
-share one dock slot at the far left of the workspace rail. The slot stays in the
-same place regardless of the selected panel's saved column, side or
-docked/floating state. Selecting a floating panel docks it temporarily in that
-shared slot; unlinking restores its saved placement.
+independent toolbar panels and linked mode. Agent, Add, Team, Variables,
+Elements, Pages, Files, and Assets share one dock slot at the far left of the
+workspace rail. The slot stays in the same place regardless of the selected panel's saved
+column, side or docked/floating state. Selecting a floating panel docks it
+temporarily in that shared slot; unlinking restores its saved placement.
 
 Edit is independent of that selection. The visual editor and CSS editor use the
 same `editor` rail id, so opening either while linked keeps the selected toolbar
@@ -233,9 +234,12 @@ editor's temporary right-side slot follows its saved column width. When
 unlinked, the selected toolbar panel and editor return to their saved
 placements.
 
-Linked mode only changes these rail panels. Assets and Plugin Manager remain
-modal dialogs, and Plugins remains a menu trigger; their existing dismissal
-behavior is unchanged.
+Linked mode includes Assets alongside the other workspace panels. When the
+saved Assets presentation is set to modal, selecting Assets from the toolbar or
+command palette temporarily opens its dock panel for linked switching without
+changing that saved preference. Focus forces Assets into a modal; unlinked mode
+uses the saved panel or modal preference. Plugin Manager remains a modal dialog;
+Plugins remains a menu trigger.
 
 The shared slot starts at the currently rendered panel width. With no open
 panel to measure, it uses the saved shared width or a default of 420px. Panel

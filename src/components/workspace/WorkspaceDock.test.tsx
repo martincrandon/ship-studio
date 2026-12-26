@@ -174,6 +174,9 @@ function LinkedPanelControls({
       <button type="button" onClick={() => onOpenPanel('agent')}>
         Select Agent
       </button>
+      <button type="button" onClick={() => onOpenPanel('add')}>
+        Select Add
+      </button>
       <button type="button" onClick={() => onOpenPanel('variables')}>
         Select Variables
       </button>
@@ -256,7 +259,7 @@ function LinkedPanelWorkspace({
       />
       <WorkspaceLayoutMenu />
       <WorkspaceDock focusMode={focusMode} preview={<div data-testid="preview" />}>
-        {(['agent', 'navigator', 'team'] as PanelId[]).map((panel) => (
+        {(['agent', 'add', 'navigator', 'team'] as PanelId[]).map((panel) => (
           <TestPanel
             key={panel}
             panel={panel}
@@ -497,6 +500,27 @@ describe('stacked rendering', () => {
 });
 
 describe('linked panel projection', () => {
+  it('selects Add in linked mode and closes it when another panel is selected', async () => {
+    render(linkedRailTree());
+    await act(async () => Promise.resolve());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Link panels' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Select Add' }));
+    await act(async () => Promise.resolve());
+
+    expect(screen.getByTestId('add-open-state')).toHaveTextContent('open');
+    expect(screen.getByTestId('agent-open-state')).toHaveTextContent('closed');
+    expect(document.querySelector('[data-rail-panel="add"]')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select Elements' }));
+    await act(async () => Promise.resolve());
+
+    expect(screen.getByTestId('add-open-state')).toHaveTextContent('closed');
+    expect(screen.getByTestId('navigator-open-state')).toHaveTextContent('open');
+    expect(document.querySelector('[data-rail-panel="add"]')).toBeNull();
+    expect(document.querySelector('[data-rail-panel="navigator"]')).toBeInTheDocument();
+  });
+
   it('keeps one panel open when a linked workspace launches with several open panels', async () => {
     localStorage.setItem('shipstudio.panels.linked', '1');
     render(linkedRailTree());

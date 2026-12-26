@@ -30,10 +30,12 @@ export type PanelId =
 /** Panels controlled by linked mode's adjacent workspace toolbar buttons. */
 export const LINKED_PANEL_IDS = [
   'agent',
+  'add',
   'navigator',
   'pages',
   'variables',
   'team',
+  'assets',
   'files',
 ] as const;
 export type LinkedPanelId = (typeof LINKED_PANEL_IDS)[number];
